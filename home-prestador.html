@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Prestador - HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <div class="home-container">
+        <div class="sidebar">
+            <div class="sidebar-perfil">
+                <div class="sidebar-icon"></div>
+                <p>Nome do Prestador</p>
+                <p id="sidebarProfissao" style="font-size: 0.85rem; color: #555;">Eletricista | Encanador</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="home-prestador.html" class="active"><span class="material-icons">home</span> Home</a>
+                <a href="perfil-prestador.html"><span class="material-icons">person</span> Perfil</a>
+                <a href="chat-prestador.html"><span class="material-icons">chat</span> Chat</a>
+                <a href="historico-prestador.html"><span class="material-icons">history</span> Histórico</a>
+                <a href="#"><span class="material-icons">settings</span> Configurações</a>
+                <a href="#" onclick="logout()"><span class="material-icons">logout</span> Sair</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-content">
+                <h1>Tarefas Pendentes</h1>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Pesquisar por cliente ou serviço...">
+                    <button id="searchButton" onclick="performPrestadorSearch()"><span class="material-icons">search</span></button>
+                </div>
+            </div>
+
+            <!-- Os serviços serão carregados dinamicamente aqui pelo JavaScript -->
+        </div>
+
+        <div class="agenda-column">
+            <div class="brand-header">Help<span style="color: #00cc44;">AGENDA</span></div>
+            <div class="calendar-header">Novembro 2024</div>
+            
+            <div style="font-size: 0.8rem; text-align: center; color: #777; margin-bottom: 20px;">
+                <p>27 28 29 30 31 <span style="color: red;">1 2</span></p>
+                <p><span style="color: red;">3</span> 4 5 6 7 8 9 10</p>
+            </div>
+            
+            <div style="color: #ff6600; font-weight: bold; margin-bottom: 10px;">14 Maria Rosa</div>
+            <div class="appointment">
+                15:00 - Rua Rosa 65, apto 203<br>
+                TEL: 00000-0000
+            </div>
+
+            <div style="color: #ff6600; font-weight: bold; margin-bottom: 10px;">27 José Bezerra</div>
+            <div class="appointment">
+                18:00 - Rua Fabregas 209<br>
+                TEL: 99999-0000
+            </div>
+            
+            <p style="text-align: right; font-size: 0.9rem; margin-top: 15px;"><a href="#" style="color: #ff6600; text-decoration: none;">Ver mais</a></p>
+        </div>
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

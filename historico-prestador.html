@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico | Prestador - HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <div class="home-container">
+        <div class="sidebar">
+            <div class="sidebar-perfil">
+                <div class="sidebar-icon"></div>
+                <p>Nome do Prestador</p>
+                <p id="sidebarProfissao" style="font-size: 0.85rem; color: #555;">Eletricista | Encanador</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="home-prestador.html"><span class="material-icons">home</span> Home</a>
+                <a href="perfil-prestador.html"><span class="material-icons">person</span> Perfil</a>
+                <a href="chat-prestador.html"><span class="material-icons">chat</span> Chat</a>
+                <a href="historico-prestador.html" class="active"><span class="material-icons">history</span> Histórico</a>
+                <a href="#"><span class="material-icons">settings</span> Configurações</a>
+                <a href="#" onclick="logout()"><span class="material-icons">logout</span> Sair</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-content" style="border-bottom: 2px solid #ddd; padding-bottom: 10px; justify-content: flex-start;">
+                <h1>Histórico e Avaliações</h1>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 20px; color: #ff6600;">Serviços em Andamento</h2>
+            <div class="history-list" id="historyAndamento"></div>
+            
+            <h2 class="section-title" style="margin-top: 40px; color: #ff6600;">Serviços Concluídos</h2>
+            <div class="history-list" id="historyConcluidos"></div>
+            
+            <h2 class="section-title" style="margin-top: 40px; color: #ff6600;">Minhas Avaliações</h2>
+            <div class="review-summary">
+                <span class="total-rating">4.5</span>
+                <span class="total-stars">★★★★☆</span>
+                <span class="total-count">(15 Avaliações no total)</span>
+            </div>
+            
+            <div class="review-item">
+                <strong>Cliente: Carlos A.</strong> - <span style="color: orange;">★★★★★</span>
+                <p>"Excelente profissional, resolveu o problema do disjuntor na hora. Recomendo!"</p>
+            </div>
+            
+            <div class="review-item">
+                <strong>Cliente: Joana M.</strong> - <span style="color: orange;">★★★★☆</span>
+                <p>"Rápido e preço justo. Apenas demorou um pouco para responder a primeira mensagem."</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+    (function() {
+        function formatarDataBR(valor) {
+            try {
+                if (!valor) return 'Data não informada';
+                const d = new Date(valor);
+                if (isNaN(d.getTime())) return valor;
+                return d.toLocaleDateString('pt-BR');
+            } catch (_) {
+                return valor || 'Data não informada';
+            }
+        }
+
+        function criarItemAndamento(servico) {
+            const clienteNome = servico.cliente_nome || servico.clienteNome || 'Cliente';
+            const tipo = servico.tipo_servico || servico.tipoServico || 'Serviço';
+            const endereco = servico.endereco || 'Endereço não informado';
+            const dataAceito = servico.data_aceito || servico.dataAceito;
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <span class="material-icons icon-status-pending">schedule</span>
+                <div class="history-details">
+                    <strong>${tipo} (Cliente: ${clienteNome})</strong>
+                    <span>${endereco} - Aceito em ${formatarDataBR(dataAceito)}</span>
+                </div>
+                <span class="history-status">Em Andamento</span>
+            `;
+            return div;
+        }
+
+        function criarItemConcluido(servico) {
+            const clienteNome = servico.cliente_nome || servico.clienteNome || 'Cliente';
+            const tipo = servico.tipo_servico || servico.tipoServico || 'Serviço';
+            const endereco = servico.endereco || 'Endereço não informado';
+            const updatedAt = servico.updated_at || servico.updatedAt;
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <span class="material-icons icon-status-done">check_circle</span>
+                <div class="history-details">
+                    <strong>${tipo} (Cliente: ${clienteNome})</strong>
+                    <span>${endereco} - Concluído em ${formatarDataBR(updatedAt)}</span>
+                </div>
+                <span class="history-rating">★★★★☆</span>
+            `;
+            return div;
+        }
+
+        async function carregarHistoricoPrestador() {
+            const usuario = window.API?.session.getUsuario();
+            if (!usuario || usuario.tipo !== 'trabalhador') return;
+
+            // Atualizar nome na sidebar
+            const sidebarNome = document.querySelector('.sidebar-perfil p');
+            if (sidebarNome) sidebarNome.textContent = usuario.nome;
+
+            // Atualizar profissão na sidebar
+            const sidebarProfissao = document.getElementById('sidebarProfissao');
+            if (sidebarProfissao && usuario.profissao) {
+                sidebarProfissao.textContent = usuario.profissao;
+            }
+
+            const listaAndamento = document.getElementById('historyAndamento');
+            const listaConcluidos = document.getElementById('historyConcluidos');
+            if (!listaAndamento || !listaConcluidos) return;
+
+            listaAndamento.innerHTML = '';
+            listaConcluidos.innerHTML = '';
+
+            try {
+                const servicos = await window.API.servicos.listarPorTrabalhador(usuario.id);
+                
+                // Filtrar serviços em andamento (status = 'aceito')
+                const emAndamento = servicos.filter(s => {
+                    const status = (s.status || '').toLowerCase();
+                    return status === 'aceito';
+                });
+
+                // Filtrar serviços concluídos (status = 'concluido')
+                const concluidos = servicos.filter(s => {
+                    const status = (s.status || '').toLowerCase();
+                    return status === 'concluido';
+                });
+
+                // Renderizar serviços em andamento
+                if (emAndamento.length === 0) {
+                    const vazio = document.createElement('div');
+                    vazio.style.cssText = 'text-align: center; color: #666; padding: 10px 0;';
+                    vazio.textContent = 'Nenhum serviço em andamento no momento.';
+                    listaAndamento.appendChild(vazio);
+                } else {
+                    emAndamento.forEach(s => listaAndamento.appendChild(criarItemAndamento(s)));
+                }
+
+                // Renderizar serviços concluídos
+                if (concluidos.length === 0) {
+                    const vazio = document.createElement('div');
+                    vazio.style.cssText = 'text-align: center; color: #666; padding: 10px 0;';
+                    vazio.textContent = 'Nenhum serviço concluído ainda.';
+                    listaConcluidos.appendChild(vazio);
+                } else {
+                    concluidos.forEach(s => listaConcluidos.appendChild(criarItemConcluido(s)));
+                }
+            } catch (e) {
+                console.error('Erro ao carregar histórico:', e);
+                const erro = document.createElement('div');
+                erro.style.cssText = 'text-align: center; color: #ff3333; padding: 10px 0;';
+                erro.textContent = 'Erro ao carregar histórico. Verifique sua conexão.';
+                listaConcluidos.appendChild(erro);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', carregarHistoricoPrestador);
+        } else {
+            carregarHistoricoPrestador();
+        }
+    })();
+    </script>
+</body>
+</html>

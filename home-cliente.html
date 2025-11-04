@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Cliente - HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <div class="home-container">
+        <div class="sidebar">
+            <div class="sidebar-perfil">
+                <div class="sidebar-icon"></div>
+                <p>Nome do Cliente</p>
+                <p style="font-size: 0.85rem; color: #555;">Cliente</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="home-cliente.html" class="active"><span class="material-icons">home</span> Home</a>
+                <a href="perfil-cliente.html"><span class="material-icons">person</span> Perfil</a>
+                <a href="chat-cliente.html"><span class="material-icons">chat</span> Chat</a>
+                <a href="historico-cliente.html"><span class="material-icons">history</span> Histórico</a>
+                <a href="#"><span class="material-icons">settings</span> Configurações</a>
+                <a href="#" onclick="logout()"><span class="material-icons">logout</span> Sair</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-content">
+                <h1>Buscar Prestadores</h1>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Eletricista, Encanador, Diarista..." value="Eletricista">
+                    <button id="searchButton" onclick="performClientSearch()"><span class="material-icons">search</span></button>
+                </div>
+                <button class="filter-toggle-btn" onclick="toggleFilterMenu()">
+                    <span class="material-icons">filter_list</span>
+                    Filtros
+                </button>
+            </div>
+
+            <!-- Menu lateral pequeno para filtros -->
+            <div class="filter-menu-sidebar" id="filterMenu">
+                <div class="filter-menu-header">
+                    <h3>Filtros Rápidos</h3>
+                    <button class="close-filter-btn" onclick="closeFilterMenu()">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Distância</label>
+                    <div><input type="checkbox" id="filter-distance-5" data-filter="distance" data-value="5"> Menos de 5 km</div>
+                    <div><input type="checkbox" id="filter-distance-20" data-filter="distance" data-value="20"> 10 - 20 km</div>
+                    <div><input type="checkbox" id="filter-distance-20plus" data-filter="distance" data-value="20plus"> Acima de 20 km</div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Classificação Mínima</label>
+                    <div><input type="checkbox" id="filter-rating-5" data-filter="rating" data-value="5"> ★★★★★ (5 estrelas)</div>
+                    <div><input type="checkbox" id="filter-rating-4" data-filter="rating" data-value="4"> ★★★★☆ (4 estrelas)</div>
+                    <div><input type="checkbox" id="filter-rating-3" data-filter="rating" data-value="3"> ★★★☆☆ (3 estrelas)</div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Disponibilidade</label>
+                    <div><input type="checkbox" id="filter-availability-today" data-filter="availability" data-value="today"> Hoje</div>
+                    <div><input type="checkbox" id="filter-availability-week" data-filter="availability" data-value="week"> Próximos 7 dias</div>
+                    <div><input type="checkbox" id="filter-availability-weekend" data-filter="availability" data-value="weekend"> Finais de Semana</div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn-apply-filters" onclick="applyFilters()">Aplicar Filtros</button>
+                    <button class="btn-clear-filters" onclick="clearFilters()">Limpar Filtros</button>
+                </div>
+            </div>
+
+            <div class="results-area">
+            <div class="search-status">
+                <h2 id="search-title">Todos os Prestadores</h2>
+                <p id="results-count">Carregando prestadores...</p>
+            </div>
+
+            <div class="cta-solicitacao-card">
+                <div class="cta-content">
+                    <h4>Não encontrou o que procurava?</h4>
+                    <p>Publique sua demanda de serviço e deixe que os prestadores de sua região entrem em contato com você!</p>
+                </div>
+                <a href="criar-solicitacao.html" class="btn-primary btn-cta-solicitar">
+                    <span class="material-icons" style="margin-right: 5px;">add_circle_outline</span> Publicar Nova Solicitação
+                </a>
+            </div>
+            
+            <!-- Os cards dos prestadores serão inseridos aqui dinamicamente pelo JavaScript -->
+
+
+            <div class="pagination" style="text-align: center; color: #555;">
+                <a href="#" style="text-decoration: none; color: #ff6600;">&lt;</a>
+                <span style="margin: 0 10px; font-weight: bold; background-color: #ff6600; color: #fff; padding: 5px 10px; border-radius: 5px;">1</span>
+                <a href="#" style="text-decoration: none; color: #555; margin: 0 5px;">2</a>
+                <a href="#" style="text-decoration: none; color: #555; margin: 0 5px;">3</a>
+                <a href="#" style="text-decoration: none; color: #ff6600;">&gt;</a>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay para fechar o menu de filtros -->
+    <div class="filter-menu-overlay" id="filterOverlay"></div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

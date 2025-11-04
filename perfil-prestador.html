@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil | Prestador - HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <div class="home-container">
+        <div class="sidebar">
+            <div class="sidebar-perfil">
+                <div class="sidebar-icon"></div>
+                <p>Nome do Prestador</p>
+                <p id="sidebarProfissao" style="font-size: 0.85rem; color: #555;">Eletricista | Encanador</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="home-prestador.html"><span class="material-icons">home</span> Home</a>
+                <a href="perfil-prestador.html" class="active"><span class="material-icons">person</span> Perfil</a>
+                <a href="chat-prestador.html"><span class="material-icons">chat</span> Chat</a>
+                <a href="historico-prestador.html"><span class="material-icons">history</span> Histórico</a>
+                <a href="#"><span class="material-icons">settings</span> Configurações</a>
+                <a href="#" onclick="logout()"><span class="material-icons">logout</span> Sair</a>
+            </div>
+        </div>
+
+        <div class="main-content" style="max-width: 800px;">
+            <div class="header-content">
+                <h1>Meu Perfil</h1>
+                <button class="btn-primary" id="btnEditarPerfil" style="width: 200px; padding: 10px; margin-bottom: 0;">
+                    <span class="material-icons" style="font-size: 1.2rem; margin-right: 5px;">edit</span> 
+                    Editar Informações
+                </button>
+            </div>
+
+            <!-- Modo Visualização -->
+            <div class="profile-info-card" id="viewMode" style="margin-top: 20px;">
+                <h2 class="section-title">Informações Pessoais</h2>
+                
+                <div class="info-item">
+                    <strong>Nome:</strong>
+                    <span id="nomeView">João da Silva</span>
+                </div>
+                
+                <div class="info-item">
+                    <strong>E-mail:</strong>
+                    <span id="emailView">joao.eletrica@email.com</span>
+                </div>
+                
+                <div class="info-item">
+                    <strong>Telefone:</strong>
+                    <span id="telefoneView">(31) 9988-7766</span>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 30px;">Dados Profissionais</h2>
+                
+                <div class="info-item">
+                    <strong>Profissão:</strong>
+                    <span id="profissaoView">Eletricista, Encanador</span>
+                </div>
+
+                <div class="info-item">
+                    <strong>CNPJ:</strong>
+                    <span id="cnpjView">00.000.000/0001-00</span>
+                </div>
+                
+                <div class="info-item">
+                    <strong>Área de Atuação:</strong>
+                    <span id="areaAtuacaoView">Belo Horizonte - Centro, Lourdes</span>
+                </div>
+                
+                <div class="info-item">
+                    <strong>Descrição/Bio:</strong>
+                    <span id="descricaoView">Eletricista com 10 anos de experiência, focado em segurança e qualidade.</span>
+                </div>
+            </div>
+
+            <!-- Modo Edição -->
+            <div class="profile-info-card" id="editMode" style="margin-top: 20px; display: none;">
+                <form id="perfilForm">
+                    <h2 class="section-title">Informações Pessoais</h2>
+                    
+                    <div class="form-group">
+                        <label for="nome">Nome Completo:</label>
+                        <input type="text" id="nome" name="nome" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">E-mail:</label>
+                        <input type="email" id="email" name="email" required readonly style="background-color: #f5f5f5;">
+                        <small style="color: #666;">O e-mail não pode ser alterado</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefone">Telefone:</label>
+                        <input type="text" id="telefone" name="telefone" placeholder="(31) 99999-9999">
+                    </div>
+
+                    <h2 class="section-title" style="margin-top: 30px;">Dados Profissionais</h2>
+                    
+                    <div class="form-group">
+                        <label for="profissao">Profissão:</label>
+                        <input type="text" id="profissao" name="profissao" placeholder="Ex: Eletricista, Encanador">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cnpj">CNPJ:</label>
+                        <input type="text" id="cnpj" name="cnpj" placeholder="00.000.000/0001-00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cidade">Cidade:</label>
+                        <input type="text" id="cidade" name="cidade" placeholder="Belo Horizonte">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado">Estado:</label>
+                        <input type="text" id="estado" name="estado" placeholder="MG">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descricao">Descrição/Bio:</label>
+                        <textarea id="descricao" name="descricao" rows="3" placeholder="Conte um pouco sobre sua experiência e especialidades..."></textarea>
+                    </div>
+
+                    <div class="form-actions" style="margin-top: 30px; display: flex; gap: 15px;">
+                        <button type="submit" class="btn-primary" style="flex: 1;">
+                            <span class="material-icons" style="font-size: 1.2rem; margin-right: 5px;">save</span>
+                            Salvar Alterações
+                        </button>
+                        <button type="button" class="btn-secondary" id="btnCancelarEdicao" style="flex: 1;">
+                            <span class="material-icons" style="font-size: 1.2rem; margin-right: 5px;">cancel</span>
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <p style="text-align: right; margin-top: 20px; font-size: 0.9rem; color: #555;">* Clique em 'Editar Informações' para modificar seus dados.</p>
+
+        </div>
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

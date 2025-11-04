@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - HelpUP</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <div class="chat-container">
+        <div class="sidebar">
+            <div class="sidebar-perfil">
+                <div class="sidebar-icon"></div>
+                <p id="userName">Nome do Cliente</p>
+                <p id="userType" style="font-size: 0.85rem; color: #555;">Cliente</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="home-cliente.html"><span class="material-icons">home</span> Home</a>
+                <a href="perfil-cliente.html"><span class="material-icons">person</span> Perfil</a>
+                <a href="chat-cliente.html" class="active"><span class="material-icons">chat</span> Chat</a>
+                <a href="historico-cliente.html"><span class="material-icons">history</span> Histórico</a>
+                <a href="#"><span class="material-icons">settings</span> Configurações</a>
+                <a href="#" onclick="logout()"><span class="material-icons">logout</span> Sair</a>
+            </div>
+        </div>
+
+        <!-- Sidebar de Conversas -->
+        <div class="conversations-sidebar">
+            <div class="conversations-header">
+                <h2>Conversas</h2>
+                <span class="material-icons">more_vert</span>
+            </div>
+            
+            <div class="filter-tabs">
+                <button class="tab active" data-filter="all">Tudo</button>
+                <button class="tab" data-filter="requested">Solicitado</button>
+                <button class="tab" data-filter="finished">Finalizado</button>
+            </div>
+            
+            <div class="conversations-list" id="conversationsList">
+                <!-- Conversas serão carregadas dinamicamente -->
+            </div>
+        </div>
+
+        <!-- Área Principal do Chat -->
+        <div class="chat-main">
+            <div class="chat-header-info">
+                <div class="contact-info">
+                    <span class="material-icons">account_circle</span>
+                    <span id="contactName">Selecione uma conversa</span>
+                </div>
+                <span class="material-icons">more_vert</span>
+            </div>
+            
+            <!-- Ações relacionadas ao serviço -->
+            <div id="serviceActions" style="padding: 8px 16px;"></div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="no-conversation">
+                    <span class="material-icons">chat</span>
+                    <p>Selecione uma conversa para começar</p>
+                </div>
+            </div>
+            
+            <!-- Área de pagamento (exibida quando finalizado) -->
+            <div id="paymentArea" style="display:none; padding: 16px; border-top: 1px solid #e0e0e0; background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                    <span class="material-icons" style="color: #2e7d32; font-size: 24px;">payment</span>
+                    <h3 style="margin: 0; font-size: 1.1rem; color: #2e7d32; font-weight: 600;">Pagamento do Serviço</h3>
+                </div>
+                
+                <div id="paymentServiceInfo" style="background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: #666; font-size: 0.9rem;">Serviço:</span>
+                        <span id="paymentServiceType" style="font-weight: 600; color: #333;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: #666; font-size: 0.9rem;">Orçamento estimado:</span>
+                        <span id="paymentEstimatedValue" style="font-weight: 600; color: #1976d2;"></span>
+                    </div>
+                </div>
+
+                <div style="background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px;">
+                    <label for="paymentValue" style="display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 0.95rem;">
+                        Valor do Pagamento (R$)
+                    </label>
+                    <input 
+                        id="paymentValue" 
+                        type="number" 
+                        min="0" 
+                        step="0.01" 
+                        placeholder="0,00" 
+                        style="width: 100%; max-width: 200px; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; margin-bottom: 12px; transition: border-color 0.3s;"
+                        onfocus="this.style.borderColor='#1976d2'"
+                        onblur="this.style.borderColor='#e0e0e0'"
+                    >
+                    
+                    <label for="paymentMethod" style="display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 0.95rem; margin-top: 12px;">
+                        Método de Pagamento
+                    </label>
+                    <select 
+                        id="paymentMethod" 
+                        style="width: 100%; max-width: 250px; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; margin-bottom: 16px; background: #fff; cursor: pointer; transition: border-color 0.3s;"
+                        onfocus="this.style.borderColor='#1976d2'"
+                        onblur="this.style.borderColor='#e0e0e0'"
+                    >
+                        <option value="pix">💰 PIX</option>
+                        <option value="credito">💳 Cartão de Crédito</option>
+                        <option value="debito">💳 Cartão de Débito</option>
+                        <option value="dinheiro">💵 Dinheiro</option>
+                    </select>
+                    
+                    <button 
+                        id="payButton" 
+                        style="background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color: #fff; border: none; border-radius: 8px; padding: 12px 24px; cursor: pointer; font-size: 1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(46, 125, 50, 0.3); transition: all 0.3s; width: 100%; max-width: 250px;"
+                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(46, 125, 50, 0.4)'"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(46, 125, 50, 0.3)'"
+                    >
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 4px; font-size: 20px;">check_circle</span>
+                        Confirmar Pagamento
+                    </button>
+                </div>
+                
+                <div style="margin-top: 12px; padding: 10px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px;">
+                    <small style="color: #856404; display: flex; align-items: center; gap: 4px;">
+                        <span class="material-icons" style="font-size: 16px;">info</span>
+                        Confirme o pagamento para concluir o processo e encerrar a conversa.
+                    </small>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-controls">
+                    <span class="material-icons">emoji_emotions</span>
+                    <span class="material-icons">add</span>
+                </div>
+                <input type="text" placeholder="Digite uma mensagem" id="messageInput">
+                <span class="material-icons">mic</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Funcionalidades específicas do chat do cliente
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarInformacoesUsuario();
+            carregarConversasCliente();
+            configurarEventosChat();
+        });
+
+        function carregarInformacoesUsuario() {
+            const usuarioLogado = API.session.getUsuario();
+            if (usuarioLogado) {
+                document.getElementById('userName').textContent = usuarioLogado.nome;
+                document.getElementById('userType').textContent = 'Cliente';
+            }
+        }
+
+        // Armazenar todas as conversas carregadas
+        let todasConversas = [];
+        
+        async function carregarConversasCliente() {
+            const usuarioLogado = API.session.getUsuario();
+            if (!usuarioLogado || usuarioLogado.tipo !== 'cliente') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const conversationsList = document.getElementById('conversationsList');
+            conversationsList.innerHTML = '<div style="text-align: center; padding: 20px;">Carregando conversas...</div>';
+
+            try {
+                // Buscar TODAS as conversas do cliente (sem filtro de status)
+                todasConversas = await API.conversas.listarPorCliente(usuarioLogado.id);
+                
+                // Buscar informações dos serviços para cada conversa
+                const conversasComServico = await Promise.all(
+                    todasConversas.map(async (conversa) => {
+                        const servicoId = conversa.servico_id || conversa.servicoId;
+                        try {
+                            const servico = await API.servicos.buscarPorId(servicoId);
+                            return {
+                                ...conversa,
+                                servicoStatus: servico.status || 'pendente'
+                            };
+                        } catch (e) {
+                            return {
+                                ...conversa,
+                                servicoStatus: 'pendente'
+                            };
+                        }
+                    })
+                );
+
+                todasConversas = conversasComServico;
+                renderizarConversas();
+
+            } catch (error) {
+                console.error('Erro ao carregar conversas:', error);
+                conversationsList.innerHTML = `
+                    <div class="no-conversations">
+                        <span class="material-icons">error_outline</span>
+                        <p>Erro ao carregar conversas</p>
+                        <small>Tente recarregar a página</small>
+                    </div>
+                `;
+            }
+        }
+
+        function renderizarConversas() {
+            const conversationsList = document.getElementById('conversationsList');
+            const filtroAtivo = document.querySelector('.tab.active')?.dataset.filter || 'all';
+            
+            conversationsList.innerHTML = '';
+
+            // Filtrar conversas baseado no filtro ativo
+            let conversasFiltradas = todasConversas;
+            
+            if (filtroAtivo === 'finished') {
+                // Finalizado: conversas com status finalizada OU serviço concluído
+                conversasFiltradas = todasConversas.filter(c => {
+                    const statusConversa = (c.status || '').toLowerCase();
+                    const statusServico = (c.servicoStatus || '').toLowerCase();
+                    return statusConversa === 'finalizada' || statusServico === 'concluido';
+                });
+            } else if (filtroAtivo === 'requested') {
+                // Solicitado: conversas com serviço pendente ou aceito
+                conversasFiltradas = todasConversas.filter(c => {
+                    const statusServico = (c.servicoStatus || '').toLowerCase();
+                    return statusServico === 'pendente' || statusServico === 'aceito';
+                });
+            }
+            // 'all' mostra todas as conversas
+
+            if (conversasFiltradas.length === 0) {
+                const mensagem = filtroAtivo === 'finished' 
+                    ? 'Nenhuma conversa finalizada' 
+                    : filtroAtivo === 'requested'
+                    ? 'Nenhuma conversa solicitada'
+                    : 'Nenhuma conversa';
+                    
+                conversationsList.innerHTML = `
+                    <div class="no-conversations">
+                        <span class="material-icons">chat_bubble_outline</span>
+                        <p>${mensagem}</p>
+                        <small>Suas conversas aparecerão aqui</small>
+                    </div>
+                `;
+                return;
+            }
+
+            conversasFiltradas.forEach(conversa => {
+                const servicoId = conversa.servico_id || conversa.servicoId;
+                const trabalhadorNome = conversa.trabalhador_nome || conversa.trabalhadorNome;
+                const ultimaMensagem = conversa.ultima_mensagem || conversa.ultimaMensagem || 'Sem mensagens';
+                const statusServico = (conversa.servicoStatus || '').toLowerCase();
+                const statusConversa = (conversa.status || '').toLowerCase();
+                
+                const conversationItem = document.createElement('div');
+                conversationItem.className = 'conversation-item';
+                conversationItem.setAttribute('data-servico-id', servicoId);
+                conversationItem.setAttribute('data-status-servico', statusServico);
+                conversationItem.setAttribute('data-status-conversa', statusConversa);
+                conversationItem.innerHTML = `
+                    <span class="material-icons">account_circle</span>
+                    <div class="conversation-info">
+                        <span class="contact-name">${trabalhadorNome}</span>
+                        <span class="last-message">${ultimaMensagem}</span>
+                    </div>
+                `;
+                
+                conversationItem.addEventListener('click', () => {
+                    selecionarConversa(conversa);
+                });
+                
+                conversationsList.appendChild(conversationItem);
+            });
+        }
+
+        function selecionarConversa(conversa) {
+            // Remover seleção anterior
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Adicionar seleção atual
+            const servicoId = conversa.servico_id || conversa.servicoId;
+            const selectedItem = document.querySelector(`[data-servico-id="${servicoId}"]`);
+            if (selectedItem) {
+                selectedItem.classList.add('active');
+            }
+
+            // Atualizar header do chat
+            const trabalhadorNome = conversa.trabalhador_nome || conversa.trabalhadorNome;
+            document.getElementById('contactName').textContent = trabalhadorNome;
+            
+            // Carregar mensagens
+            carregarMensagens(servicoId);
+
+            // Renderizar ações e pagamento
+            renderizarAcoesServicoCliente(servicoId);
+        }
+
+        async function carregarMensagens(servicoId) {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '<div style="text-align: center; padding: 20px;">Carregando mensagens...</div>';
+            
+            try {
+                // Buscar mensagens via API
+                const mensagens = await API.mensagens.listarPorServico(servicoId);
+                
+                chatMessages.innerHTML = '';
+                
+                if (mensagens.length === 0) {
+                    chatMessages.innerHTML = `
+                        <div class="no-messages">
+                            <span class="material-icons">chat_bubble_outline</span>
+                            <p>Nenhuma mensagem ainda</p>
+                            <small>Inicie a conversa com o prestador</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Converter formato da API para o formato esperado pela interface
+                const usuarioLogado = API.session.getUsuario();
+                
+                mensagens.forEach(mensagem => {
+                    // Filtrar mensagens de sistema (finalização)
+                    const texto = mensagem.texto || '';
+                    if (texto.startsWith('[FINALIZACAO_')) {
+                        return; // Não exibir mensagens de sistema no chat
+                    }
+                    
+                    const hora = new Date(mensagem.created_at).toLocaleTimeString('pt-BR', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                    const isSent = mensagem.remetente === 'cliente' && mensagem.remetente_id === usuarioLogado.id;
+                    
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+                    messageDiv.innerHTML = `
+                        <div class="message-bubble">
+                            <p>${texto}</p>
+                            <span class="message-time">${hora}</span>
+                        </div>
+                    `;
+                    chatMessages.appendChild(messageDiv);
+                });
+
+                // Marcar mensagens como lidas
+                await API.mensagens.marcarLidas(servicoId, usuarioLogado.id);
+
+                // Scroll para a última mensagem
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            } catch (error) {
+                console.error('Erro ao carregar mensagens:', error);
+                chatMessages.innerHTML = `
+                    <div class="no-messages">
+                        <span class="material-icons">error_outline</span>
+                        <p>Erro ao carregar mensagens</p>
+                        <small>Tente recarregar a página</small>
+                    </div>
+                `;
+            }
+        }
+
+        function configurarEventosChat() {
+            const messageInput = document.getElementById('messageInput');
+            
+            // Envio de mensagem
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && this.value.trim()) {
+                    enviarMensagem(this.value.trim());
+                    this.value = '';
+                }
+            });
+
+            // Filtros de conversas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    renderizarConversas(); // Re-renderizar com o novo filtro
+                });
+            });
+        }
+
+        async function renderizarAcoesServicoCliente(servicoId) {
+            const actions = document.getElementById('serviceActions');
+            const payment = document.getElementById('paymentArea');
+            const msgInput = document.getElementById('messageInput');
+            actions.innerHTML = '';
+            payment.style.display = 'none';
+            
+            // Resetar input de mensagem
+            if (msgInput) {
+                msgInput.disabled = false;
+                msgInput.placeholder = 'Digite uma mensagem';
+            }
+
+            try {
+                const servico = await API.servicos.buscarPorId(servicoId);
+                const status = (servico.status || '').toLowerCase();
+
+                // Ler mensagens para detectar marcadores de finalização
+                const mensagens = await API.mensagens.listarPorServico(servicoId);
+                const hasSolicitada = mensagens.some(m => (m.texto || '').startsWith('[FINALIZACAO_SOLICITADA]'));
+                const hasAceitaCliente = mensagens.some(m => (m.texto || '').startsWith('[FINALIZACAO_ACEITA_CLIENTE]'));
+                const hasPagamentoConfirmado = mensagens.some(m => {
+                    const texto = (m.texto || '');
+                    return texto.includes('✅ Pagamento confirmado:') || texto.includes('Pagamento confirmado');
+                });
+
+                if (status === 'concluido' && !hasPagamentoConfirmado) {
+                    // Serviço concluído - exibir área de pagamento apenas se ainda não foi pago
+                    payment.style.display = 'block';
+                    
+                    // Preencher informações do serviço
+                    const serviceType = servico.tipo_servico || 'Serviço';
+                    const estimatedValue = servico.orcamento || 'Não informado';
+                    document.getElementById('paymentServiceType').textContent = serviceType;
+                    document.getElementById('paymentEstimatedValue').textContent = estimatedValue;
+                    
+                    // Preencher valor estimado no campo de pagamento se disponível
+                    const paymentValueInput = document.getElementById('paymentValue');
+                    if (paymentValueInput && estimatedValue && estimatedValue !== 'Não informado') {
+                        const valorNumerico = parseFloat(estimatedValue.replace(/[^\d,.-]/g, '').replace(',', '.'));
+                        if (!isNaN(valorNumerico) && valorNumerico > 0) {
+                            paymentValueInput.value = valorNumerico.toFixed(2);
+                        }
+                    }
+                    
+                    // Capturar variáveis no escopo correto para o onclick
+                    const currentServicoId = servicoId;
+                    const currentStatus = status;
+                    
+                    const payBtn = document.getElementById('payButton');
+                    if (payBtn) {
+                        // Salvar conteúdo original do botão antes do onclick
+                        const originalBtnContent = payBtn.innerHTML;
+                        
+                        payBtn.onclick = async () => {
+                            let originalContent = originalBtnContent;
+                            try {
+                                const valorInput = document.getElementById('paymentValue');
+                                const metodoInput = document.getElementById('paymentMethod');
+                                
+                                if (!valorInput || !metodoInput) {
+                                    showMessage && showMessage('Erro: Campos de pagamento não encontrados.', 'error');
+                                    return;
+                                }
+                                
+                                const valor = parseFloat(valorInput.value || '0');
+                                const metodo = metodoInput.value;
+                                
+                                if (!(valor > 0) || isNaN(valor)) {
+                                    showMessage && showMessage('Por favor, informe um valor válido para pagamento.', 'warning');
+                                    valorInput.focus();
+                                    return;
+                                }
+                                
+                                payBtn.disabled = true;
+                                originalContent = payBtn.innerHTML;
+                                payBtn.innerHTML = '<span class="material-icons" style="vertical-align: middle; margin-right: 4px; font-size: 20px;">hourglass_empty</span>Processando...';
+                                
+                                // 1) Garante que serviço está concluído
+                                if (currentStatus !== 'concluido') {
+                                    await API.servicos.atualizar(currentServicoId, { status: 'concluido' });
+                                }
+
+                                // 2) Atualiza conversa para finalizada
+                                const conversa = await API.conversas.buscarPorServico(currentServicoId);
+                                if (conversa && conversa.id) {
+                                    await API.conversas.atualizarStatus(conversa.id, 'finalizada');
+                                }
+
+                                // 3) Envia mensagem de confirmação de pagamento
+                                const usuarioLogado = API.session.getUsuario();
+                                if (!usuarioLogado) {
+                                    throw new Error('Usuário não encontrado na sessão');
+                                }
+                                
+                                await API.mensagens.criar({
+                                    servicoId: String(currentServicoId),
+                                    texto: `✅ Pagamento confirmado: R$ ${valor.toFixed(2)} via ${metodo.toUpperCase()}`,
+                                    remetente: 'cliente',
+                                    remetenteId: usuarioLogado.id,
+                                    remetenteNome: usuarioLogado.nome
+                                });
+
+                                showMessage && showMessage(`✅ Pagamento de R$ ${valor.toFixed(2)} confirmado com sucesso!`, 'success');
+
+                                // 4) Atualiza UI: esconde input e pagamento
+                                payment.style.display = 'none';
+                                if (msgInput) {
+                                    msgInput.disabled = true;
+                                    msgInput.placeholder = 'Serviço encerrado. Pagamento confirmado.';
+                                }
+
+                                // 5) Recarrega mensagens e ações
+                                await carregarMensagens(currentServicoId);
+                                await renderizarAcoesServicoCliente(currentServicoId);
+                                
+                                // 6) Recarrega conversas e muda para aba "Finalizado"
+                                await carregarConversasCliente();
+                                
+                                // Ativar aba "Finalizado"
+                                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                                const tabFinalizado = document.querySelector('.tab[data-filter="finished"]');
+                                if (tabFinalizado) {
+                                    tabFinalizado.classList.add('active');
+                                }
+                                renderizarConversas();
+                            } catch (e) {
+                                console.error('Erro ao finalizar após pagamento:', e);
+                                const errorMsg = e.message || 'Erro desconhecido ao processar pagamento';
+                                showMessage && showMessage(`Erro: ${errorMsg}. Tente novamente.`, 'error');
+                                
+                                // Restaurar botão
+                                const btn = document.getElementById('payButton');
+                                if (btn) {
+                                    btn.disabled = false;
+                                    btn.innerHTML = originalContent || '<span class="material-icons" style="vertical-align: middle; margin-right: 4px; font-size: 20px;">check_circle</span>Confirmar Pagamento';
+                                }
+                            }
+                        };
+                    }
+                    
+                    actions.innerHTML = `
+                        <div style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border: 2px solid #4caf50; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                <span class="material-icons" style="color: #2e7d32; font-size: 28px;">check_circle</span>
+                                <h3 style="margin: 0; color: #2e7d32; font-weight: 600; font-size: 1.1rem;">Serviço Finalizado</h3>
+                            </div>
+                            <p style="margin: 0; color: #1b5e20; font-size: 0.95rem;">O serviço foi concluído com sucesso. Realize o pagamento abaixo para finalizar.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Se o serviço está concluído e já foi pago, não exibir área de pagamento
+                if (status === 'concluido' && hasPagamentoConfirmado) {
+                    payment.style.display = 'none';
+                    if (msgInput) {
+                        msgInput.disabled = true;
+                        msgInput.placeholder = 'Serviço encerrado. Pagamento confirmado.';
+                    }
+                    actions.innerHTML = `
+                        <div style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border: 2px solid #4caf50; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span class="material-icons" style="color: #2e7d32; font-size: 28px;">check_circle</span>
+                                <div>
+                                    <h3 style="margin: 0; color: #2e7d32; font-weight: 600; font-size: 1.1rem;">Pagamento Confirmado</h3>
+                                    <p style="margin: 4px 0 0 0; color: #1b5e20; font-size: 0.95rem;">O pagamento foi confirmado com sucesso. Serviço finalizado.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (hasSolicitada && !hasAceitaCliente) {
+                    // Prestador solicitou finalização - cliente pode aceitar
+                    actions.innerHTML = `
+                        <div style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border: 2px solid #ff9800; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                                <span class="material-icons" style="color: #e65100; font-size: 28px;">notification_important</span>
+                                <h3 style="margin: 0; color: #e65100; font-weight: 600; font-size: 1.1rem;">Finalização Solicitada</h3>
+                            </div>
+                            <p style="margin: 0 0 16px 0; color: #bf360c; font-size: 0.95rem;">O prestador solicitou a finalização do serviço. Revise e confirme se está tudo certo.</p>
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button id="btnAceitarFinalizacao" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); color: #fff; border: none; border-radius: 8px; padding: 12px 24px; cursor: pointer; font-size: 1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3); transition: all 0.3s; display: flex; align-items: center; gap: 6px;">
+                                    <span class="material-icons" style="font-size: 20px;">check</span>
+                                    Aceitar Finalização
+                                </button>
+                                <button id="btnRecusarFinalizacao" style="background: #fff; color: #666; border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px 24px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s;">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('btnAceitarFinalizacao').onclick = async () => {
+                        try {
+                            const usuarioLogado = API.session.getUsuario();
+                            await API.mensagens.criar({
+                                servicoId: String(servicoId),
+                                texto: '[FINALIZACAO_ACEITA_CLIENTE] O cliente aceitou a finalização.',
+                                remetente: 'cliente',
+                                remetenteId: usuarioLogado.id,
+                                remetenteNome: usuarioLogado.nome
+                            });
+                            await renderizarAcoesServicoCliente(servicoId);
+                            showMessage && showMessage('✅ Finalização aceita. Aguardando confirmação do prestador.', 'success');
+                        } catch (e) {
+                            console.error(e);
+                            showMessage && showMessage('Erro ao aceitar finalização', 'error');
+                        }
+                    };
+                    
+                    document.getElementById('btnRecusarFinalizacao').onclick = () => {
+                        actions.innerHTML = '';
+                    };
+                    return;
+                }
+
+                if (hasSolicitada && hasAceitaCliente) {
+                    // Cliente aceitou, aguardando prestador confirmar
+                    actions.innerHTML = `
+                        <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 2px solid #2196f3; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span class="material-icons" style="color: #1976d2; font-size: 28px; animation: pulse 2s infinite;">schedule</span>
+                                <div>
+                                    <h3 style="margin: 0; color: #1976d2; font-weight: 600; font-size: 1.1rem;">Aguardando Confirmação</h3>
+                                    <p style="margin: 4px 0 0 0; color: #1565c0; font-size: 0.95rem;">Você aceitou a finalização. Aguardando o prestador confirmar para concluir o serviço.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Serviço em andamento normal
+                actions.innerHTML = '';
+            } catch (error) {
+                console.error('Erro ao carregar ações do serviço (cliente):', error);
+                actions.innerHTML = '';
+                payment.style.display = 'none';
+            }
+        }
+
+        async function enviarMensagem(texto) {
+            const selectedItem = document.querySelector('.conversation-item.active');
+            if (!selectedItem) return;
+
+            const servicoId = selectedItem.getAttribute('data-servico-id');
+            const usuarioLogado = API.session.getUsuario();
+            
+            if (!usuarioLogado) {
+                showMessage('Erro: usuário não encontrado!', 'error');
+                return;
+            }
+
+            try {
+                // Enviar mensagem via API
+                await API.mensagens.criar({
+                    servicoId: String(servicoId),
+                    texto: texto,
+                    remetente: 'cliente',
+                    remetenteId: usuarioLogado.id,
+                    remetenteNome: usuarioLogado.nome
+                });
+
+                // Atualizar última mensagem na interface
+                const conversationItem = document.querySelector(`[data-servico-id="${servicoId}"]`);
+                if (conversationItem) {
+                    const lastMessageElement = conversationItem.querySelector('.last-message');
+                    if (lastMessageElement) {
+                        const textoPreview = texto.length > 30 ? texto.substring(0, 30) + '...' : texto;
+                        lastMessageElement.textContent = textoPreview;
+                    }
+                }
+
+                // Atualizar interface de mensagens
+                await carregarMensagens(servicoId);
+            } catch (error) {
+                console.error('Erro ao enviar mensagem:', error);
+                showMessage('Erro ao enviar mensagem!', 'error');
+            }
+        }
+
+    </script>
+</body>
+</html>

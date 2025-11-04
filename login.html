@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+
+    <div class="container">
+        <div class="left">
+            <div class="logo">Help<span>UP</span></div>
+            <p>Acesse sua conta agora mesmo!</p>
+        </div>
+
+        <div class="right">
+            <div class="login-box">
+                <h2>Login</h2>
+                
+                <form id="loginForm">
+                    <div>
+                        <label for="email">E-mail</label>
+                        <input 
+                            type="text" 
+                            id="email" 
+                            placeholder="Digite seu email" 
+                            required
+                            name="email"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="senha">Senha</label>
+                        <input 
+                            type="password" 
+                            id="senha" 
+                            placeholder="Digite sua senha" 
+                            required
+                            name="senha"
+                        >
+                    </div>
+
+                    <a href="recuperar.html" class="forgot">Esqueceu sua senha?</a>
+                    
+                    <button type="submit" class="btn-primary">
+                        Entrar
+                    </button>
+                </form>
+
+                <p style="margin: 20px 0 10px; font-size: 0.9rem; color: #555;">
+                    Não possui cadastro? Clique no botão abaixo
+                </p>
+
+                <a href="cadastro.html" class="btn-secondary" style="display: block; text-decoration: none;">
+                    Criar conta
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script> 
+</body>
+</html>

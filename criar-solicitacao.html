@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicar Solicitação | HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <header class="solicitacao-nav">
+        <div class="logo">Help<span>UP</span></div>
+        <div class="user-actions">
+            <a href="home-cliente.html" style="text-decoration: none; color: #ff6600; font-weight: bold; margin-right: 15px;">
+                <span class="material-icons" style="font-size: 1.5rem; vertical-align: middle;">arrow_back</span> Voltar à Busca
+            </a>
+            <a href="#"><span class="material-icons" style="font-size: 1.5rem; vertical-align: middle;">person</span> Perfil</a>
+            <a href="#" onclick="logout()" style="margin-left: 15px;"><span class="material-icons" style="font-size: 1.5rem; vertical-align: middle;">logout</span> Sair</a>
+        </div>
+    </header>
+
+    <div class="solicitacao-container">
+        <h2>
+            <span class="material-icons" style="font-size: 2rem; margin-right: 10px; color: #ff6600;">assignment</span> Publicar Minha Demanda de Serviço
+        </h2>
+
+        <form id="solicitacaoForm">
+            
+            <div class="form-group">
+                <label for="servico">Tipo de Serviço Necessário</label>
+                <select id="servico" name="servico" required>
+                    <option value="">Selecione o tipo de serviço</option>
+                    <option value="eletricista">Eletricista</option>
+                    <option value="encanador">Encanador</option>
+                    <option value="diarista">Diarista</option>
+                    <option value="jardineiro">Jardineiro</option>
+                    <option value="montador">Montador de Móveis</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descreva o Problema/Serviço Detalhadamente</label>
+                <textarea id="descricao" name="descricao" rows="5" placeholder="Ex: Preciso trocar 5 tomadas antigas da minha sala e o disjuntor principal está desarmando." required autocomplete="off" spellcheck="true"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="endereco">Endereço do Local de Serviço</label>
+                <input type="text" id="endereco" name="endereco" placeholder="Rua, Número, Complemento, Bairro" required>
+            </div>
+
+            <div class="half-input-group">
+                <div>
+                    <div class="form-group">
+                        <label for="dataDesejada">Data Desejada</label>
+                        <input type="date" id="dataDesejada" name="dataDesejada" required>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label for="horario">Horário Preferencial</label>
+                        <input type="time" id="horario" name="horario">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="orcamento">Orçamento Máximo Estimado (Opcional)</label>
+                <input type="text" id="orcamento" name="orcamento" placeholder="R$ 0,00 (Ex: 300,00)">
+            </div>
+            
+            <button type="submit" class="btn-solicitar">
+                PUBLICAR SOLICITAÇÃO E AGUARDAR ORÇAMENTOS
+            </button>
+            
+            <a href="home-cliente.html" class="forgot" style="margin-top: 15px; text-align: center; color: #ff6600;">Cancelar e Voltar para a Home</a>
+        </form>
+
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

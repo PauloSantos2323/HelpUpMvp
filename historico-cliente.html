@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico | Cliente - HelpUP</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <div class="home-container">
+        <div class="sidebar">
+            <div class="sidebar-perfil">
+                <div class="sidebar-icon"></div>
+                <p>Nome do Cliente</p>
+                <p style="font-size: 0.85rem; color: #555;">Cliente</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="home-cliente.html"><span class="material-icons">home</span> Home</a>
+                <a href="perfil-cliente.html"><span class="material-icons">person</span> Perfil</a>
+                <a href="chat-cliente.html"><span class="material-icons">chat</span> Chat</a>
+                <a href="historico-cliente.html" class="active"><span class="material-icons">history</span> Histórico</a>
+                <a href="#"><span class="material-icons">settings</span> Configurações</a>
+                <a href="#" onclick="logout()"><span class="material-icons">logout</span> Sair</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-content" style="border-bottom: 2px solid #ddd; padding-bottom: 10px; justify-content: flex-start;">
+                <h1>Histórico de Serviços</h1>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 20px; color: #ff6600;">Serviços Contratados</h2>
+            <div class="history-list" id="historyContratados"></div>
+            
+            <h2 class="section-title" style="margin-top: 40px; color: #ff6600;">Solicitações Pendentes</h2>
+            <div class="history-list" id="historyPendentes"></div>
+            
+            <h2 class="section-title" style="margin-top: 40px; color: #ff6600;">Serviços Concluídos</h2>
+            <div class="history-list" id="historyConcluidos"></div>
+        </div>
+    </div>
+
+    <script src="localStorage-db.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+    (function() {
+        function formatarDataBR(valor) {
+            try {
+                if (!valor) return 'A combinar';
+                const d = new Date(valor);
+                if (isNaN(d.getTime())) return valor;
+                return d.toLocaleDateString('pt-BR');
+            } catch (_) {
+                return valor || '';
+            }
+        }
+
+        function criarItemContratado(servico) {
+            const trabalhadorNome = servico.trabalhador_nome || servico.trabalhadorNome || 'Prestador definido';
+            const tipo = servico.tipo_servico || servico.tipoServico || 'Serviço';
+            const endereco = servico.endereco || 'Endereço não informado';
+            const dataAceito = servico.data_aceito || servico.dataAceito;
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <span class="material-icons icon-status-done">check_circle</span>
+                <div class="history-details">
+                    <strong>${tipo} (Prestador: ${trabalhadorNome})</strong>
+                    <span>${endereco} - Aceito em ${formatarDataBR(dataAceito)}</span>
+                </div>
+                <span class="history-status">Aceito</span>
+            `;
+            return div;
+        }
+
+        function criarItemConcluido(servico) {
+            const trabalhadorNome = servico.trabalhador_nome || servico.trabalhadorNome || 'Prestador definido';
+            const tipo = servico.tipo_servico || servico.tipoServico || 'Serviço';
+            const endereco = servico.endereco || 'Endereço não informado';
+            const updatedAt = servico.updated_at || servico.updatedAt;
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <span class="material-icons icon-status-done">check_circle</span>
+                <div class="history-details">
+                    <strong>${tipo} (Prestador: ${trabalhadorNome})</strong>
+                    <span>${endereco} - Concluído em ${formatarDataBR(updatedAt)}</span>
+                </div>
+                <span class="history-status">Concluído</span>
+            `;
+            return div;
+        }
+
+        function criarItemPendente(servico) {
+            const tipo = servico.tipo_servico || servico.tipoServico || 'Serviço';
+            const endereco = servico.endereco || 'Endereço não informado';
+            const status = (servico.status || '').toLowerCase();
+            const statusLabel = status === 'recusado' ? 'Recusado' : (status === 'pendente' ? 'Pendente' : (status || 'Pendente'));
+            const detalhe = status === 'recusado' ? 'Solicitação recusada' : 'Aguardando prestador';
+
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            if (status) div.setAttribute('data-status', status);
+            div.innerHTML = `
+                <span class="material-icons icon-status-pending">schedule</span>
+                <div class="history-details">
+                    <strong>${tipo}</strong>
+                    <span>${endereco} - ${detalhe}</span>
+                </div>
+                <span class="history-status">${statusLabel}</span>
+            `;
+            return div;
+        }
+
+        async function carregarHistoricoCliente() {
+            const usuario = window.API?.session.getUsuario();
+            if (!usuario || usuario.tipo !== 'cliente') return;
+
+            // Atualizar nome na sidebar
+            const sidebarNome = document.querySelector('.sidebar-perfil p');
+            if (sidebarNome) sidebarNome.textContent = usuario.nome;
+
+            const listaConcluidos = document.getElementById('historyConcluidos');
+            const listaContratados = document.getElementById('historyContratados');
+            const listaPendentes = document.getElementById('historyPendentes');
+            if (!listaConcluidos || !listaContratados || !listaPendentes) return;
+
+            listaConcluidos.innerHTML = '';
+            listaContratados.innerHTML = '';
+            listaPendentes.innerHTML = '';
+
+            try {
+                const servicos = await window.API.servicos.listarPorCliente(usuario.id);
+                
+                // Filtrar serviços concluídos (status = 'concluido')
+                const concluidos = servicos.filter(s => {
+                    const status = (s.status || '').toLowerCase();
+                    return status === 'concluido';
+                });
+                
+                const pendentes = servicos.filter(s => {
+                    const st = (s.status || '').toLowerCase();
+                    return st === 'pendente' || st === 'recusado';
+                });
+                
+                const aceitos = servicos.filter(s => (s.status || '').toLowerCase() === 'aceito');
+
+                // Renderizar serviços contratados
+                if (aceitos.length === 0) {
+                    const vazio = document.createElement('div');
+                    vazio.style.cssText = 'text-align: center; color: #666; padding: 10px 0;';
+                    vazio.textContent = 'Nenhum serviço contratado ainda.';
+                    listaContratados.appendChild(vazio);
+                } else {
+                    aceitos.forEach(s => listaContratados.appendChild(criarItemContratado(s)));
+                }
+
+                // Renderizar solicitações pendentes
+                if (pendentes.length === 0) {
+                    const vazio = document.createElement('div');
+                    vazio.style.cssText = 'text-align: center; color: #666; padding: 10px 0;';
+                    vazio.textContent = 'Nenhuma solicitação pendente.';
+                    listaPendentes.appendChild(vazio);
+                } else {
+                    pendentes.forEach(s => listaPendentes.appendChild(criarItemPendente(s)));
+                    configurarRemocaoAutoRecusados(listaPendentes);
+                }
+
+                // Renderizar serviços concluídos
+                if (concluidos.length === 0) {
+                    const vazio = document.createElement('div');
+                    vazio.style.cssText = 'text-align: center; color: #666; padding: 10px 0;';
+                    vazio.textContent = 'Nenhum serviço concluído ainda.';
+                    listaConcluidos.appendChild(vazio);
+                } else {
+                    concluidos.forEach(s => listaConcluidos.appendChild(criarItemConcluido(s)));
+                }
+            } catch (e) {
+                const erro = document.createElement('div');
+                erro.style.cssText = 'text-align: center; color: #ff3333; padding: 10px 0;';
+                erro.textContent = 'Erro ao carregar histórico. Verifique sua conexão.';
+                listaPendentes.appendChild(erro);
+            }
+        }
+
+        function configurarRemocaoAutoRecusados(container) {
+            if (!('IntersectionObserver' in window)) {
+                // Fallback: remove após 60s desde o carregamento
+                const itens = container.querySelectorAll('[data-status="recusado"]');
+                itens.forEach((el) => {
+                    if (el.dataset._timerStarted) return;
+                    el.dataset._timerStarted = '1';
+                    setTimeout(() => removerItemSeVazioAtualizar(container, el), 60000);
+                });
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    const el = entry.target;
+                    if (!entry.isIntersecting) return;
+                    if (el.dataset._timerStarted) return;
+                    el.dataset._timerStarted = '1';
+                    setTimeout(() => {
+                        observer.unobserve(el);
+                        removerItemSeVazioAtualizar(container, el);
+                    }, 60000);
+                });
+            }, { threshold: 0.25 });
+
+            const itens = container.querySelectorAll('[data-status="recusado"]');
+            itens.forEach((el) => observer.observe(el));
+        }
+
+        function removerItemSeVazioAtualizar(container, el) {
+            if (el && el.parentElement === container) {
+                el.remove();
+            }
+            const aindaHaItens = container.querySelector('.history-item');
+            if (!aindaHaItens) {
+                const vazio = document.createElement('div');
+                vazio.style.cssText = 'text-align: center; color: #666; padding: 10px 0;';
+                vazio.textContent = 'Nenhuma solicitação pendente.';
+                container.appendChild(vazio);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', carregarHistoricoCliente);
+        } else {
+            carregarHistoricoCliente();
+        }
+    })();
+    </script>
+</body>
+</html>
